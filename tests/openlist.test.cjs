@@ -66,28 +66,29 @@ test("list paginates, respects limit, refreshes once, and preserves item linking
       operation: "list",
       folderPath: "/docs",
       returnAll: false,
-      limit: 3,
+      limit: 102,
       options: { refresh: true },
     },
     (req, page) => {
       assert.equal(req.url, "https://example.test/openlist/api/fs/list");
       assert.equal(req.body.page, page);
       assert.equal(req.body.refresh, page === 1);
+      const { per_page: pageSize } = req.body;
+      const start = (page - 1) * pageSize;
       return {
-        content:
-          page === 1
-            ? [{ name: "a" }, { name: "b" }]
-            : [{ name: "c" }, { name: "d" }],
-        total: 4,
+        content: Array.from({ length: pageSize }, (_, index) => ({
+          name: String(start + index),
+        })),
+        total: 200,
       };
     },
   );
   const [result] = await new OpenList().execute.call(ctx);
   assert.deepEqual(
     result.map((item) => item.json.path),
-    ["/docs/a", "/docs/b", "/docs/c"],
+    Array.from({ length: 102 }, (_, index) => `/docs/${index}`),
   );
-  assert.equal(ctx.requests[1].body.per_page, 1);
+  assert.equal(ctx.requests[1].body.per_page, 100);
   assert.ok(result.every((item) => item.pairedItem.item === 0));
 });
 

@@ -65,12 +65,13 @@ export class OpenList implements INodeType {
               ? await api(this, baseUrl, "/me", undefined, { method: "GET" })
               : undefined;
           const userRoot = posix.resolve("/", String(user?.base_path ?? "/"));
+          const pageSize = Math.min(100, limit);
           let count = 0;
           for (let page = 1; count < limit; page++) {
             const body: IDataObject = {
               password: options.password ?? "",
               page,
-              per_page: Math.min(100, limit - count),
+              per_page: pageSize,
             };
             if (operation === "list")
               Object.assign(body, {
