@@ -75,7 +75,7 @@ export const properties: INodeProperties[] = [
     type: "string",
     required: true,
     default: "/",
-    description: "Directory relative to the OpenList user root",
+    description: "Directory inside the authenticated user’s OpenList root. Use / for that root.",
     displayOptions: show(["upload", "create", "list", "search"]),
   },
   {
@@ -136,7 +136,7 @@ export const properties: INodeProperties[] = [
     type: "string",
     default: "",
     displayOptions: show(["upload"]),
-    description: "Overrides the binary file name when provided",
+    description: "Leave empty to use the file name from the input binary field",
   },
   {
     displayName: "Output Binary Field",
@@ -145,6 +145,7 @@ export const properties: INodeProperties[] = [
     default: "data",
     required: true,
     displayOptions: show(["download"]),
+    description: "Binary field that receives the downloaded file for downstream nodes",
   },
   {
     displayName: "Options",
